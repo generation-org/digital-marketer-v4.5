@@ -1,0 +1,911 @@
+<!--
+  Visible or Hidden? - Interactive Sorting Activity
+  
+  The 7 Cards and their correct boxes:
+  1. "Headline text in the middle of the screen" -> Stays visible
+  2. "The product, shown in the centre of the frame" -> Stays visible
+  3. "A logo a little below the top tabs, away from the edges" -> Stays visible
+  4. "A logo right beside the Following and For You tabs" -> Likely to be hidden
+  5. "A price tag at the very bottom of the screen" -> Likely to be hidden
+  6. "An “Order now” graphic on the right-hand edge" -> Likely to be hidden
+  7. "Subtitles at the very bottom, where the caption appears" -> Likely to be hidden
+-->
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visible or Hidden?</title>
+  
+  <!-- APPROVED FONTS CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://use.typekit.net/af/008a6d/00000000000000003b9b1287/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3">
+
+  <style>
+    /* ==========================================================================
+       CSS CUSTOM PROPERTIES (DESIGN SYSTEM PALETTE & TYPOGRAPHY)
+       ========================================================================== */
+    :root {
+      /* Primary Palette */
+      --color-blue-0: #0074B9;
+      --color-blue-1: #00619A;
+      --color-blue-2: #2B8BC5;
+      --color-blue-3: #80B9DC;
+      
+      --color-green-0: #32B34D;
+      --color-green-1: #1D8F35;
+      --color-green-2: #50C268;
+      --color-green-3: #7CD18E;
+      
+      --color-black-0: #001725;
+      --color-black-1: #2B3E49;
+      --color-black-2: #808B92;
+      
+      /* Supporting Palette */
+      --color-bg-light: #F5F9FC;
+      --color-border-blue: #D0DFED;
+      --color-blue-dark: #055586;
+      --color-bg-gray: #EDF2F6;
+      
+      /* Secondary Highlights (Non-text use only) */
+      --color-alert-red: #F14D5C;
+      --color-highlight-orange: #FC8905;
+      --color-highlight-yellow: #FCDE05;
+      --color-highlight-purple: #A778FD;
+      --color-highlight-cyan: #00BEFF;
+
+      /* Typography */
+      --font-body: 'Roboto', sans-serif;
+      --font-heading: 'azo-sans-web', 'Roboto', sans-serif;
+      --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Reset & Base Styles */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--color-bg-gray);
+      color: var(--color-black-0);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .app-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 23, 37, 0.05);
+      border: 1px solid var(--color-border-blue);
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: var(--font-heading);
+      font-size: 26px;
+      line-height: 1.2;
+      color: var(--color-blue-0);
+      margin-bottom: 8px;
+    }
+
+    .instruction {
+      font-size: 16px;
+      color: var(--color-black-1);
+      margin-bottom: 6px;
+    }
+
+    .helper-text {
+      font-size: 15px;
+      color: var(--color-blue-dark);
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+
+    /* Side-by-side layout: items on the left, drop boxes on the right */
+    .activity-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 700px) {
+      .activity-layout {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Item Bank Container */
+    .bank-section {
+      margin-bottom: 0;
+    }
+
+    .bank-title {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      color: var(--color-black-0);
+      margin-bottom: 8px;
+    }
+
+    .bank-container {
+      background-color: var(--color-bg-light);
+      border: 2px dashed var(--color-blue-3);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 80px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bank-container.drop-target-active {
+      background-color: #EBF4FA;
+      border-color: var(--color-blue-0);
+    }
+
+    /* Draggable Cards */
+    .card-item {
+      background-color: #ffffff;
+      border: 2px solid var(--color-blue-1);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 15px;
+      color: var(--color-black-0);
+      cursor: grab;
+      user-select: none;
+      min-height: 44px;
+      min-width: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 23, 37, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      width: 100%;
+    }
+
+    .card-item:hover {
+      border-color: var(--color-blue-0);
+      box-shadow: 0 4px 8px rgba(0, 23, 37, 0.12);
+    }
+
+    .card-item:focus-visible {
+      outline: 3px solid var(--color-black-0) !important;
+      outline-offset: 2px !important;
+    }
+
+    .card-item.selected {
+      border-color: var(--color-highlight-orange);
+      background-color: #FFF9F2;
+      box-shadow: 0 0 0 3px var(--color-highlight-orange);
+    }
+
+    .card-item.dragging {
+      opacity: 0.5;
+    }
+
+    .card-item.checked-correct {
+      border: 2px solid var(--color-green-1);
+      background-color: var(--color-bg-light);
+      cursor: default;
+    }
+
+    .card-item.checked-incorrect {
+      border: 2px solid var(--color-alert-red);
+      background-color: #FDF2F4;
+      cursor: default;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-text {
+      flex-grow: 1;
+      font-weight: 500;
+    }
+
+    .card-status-badge {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-correct {
+      color: var(--color-green-1);
+    }
+
+    .badge-incorrect {
+      color: var(--color-black-0);
+    }
+
+    .card-feedback-text {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-border-blue);
+      font-size: 14px;
+      color: var(--color-black-0);
+      line-height: 1.4;
+    }
+
+    /* Drop Boxes Container Layout */
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 0;
+    }
+
+    .drop-box {
+      background-color: #ffffff;
+      border: 2px solid var(--color-black-2);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .drop-box:focus-visible {
+      outline: 3px solid var(--color-black-0) !important;
+      outline-offset: 2px !important;
+    }
+
+    .drop-box-visible {
+      border-color: var(--color-green-1);
+    }
+
+    .drop-box-hidden {
+      border-color: var(--color-highlight-orange);
+    }
+
+    .drop-box.drop-target-active {
+      background-color: var(--color-bg-light);
+      border-style: dashed;
+    }
+
+    .box-header {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 700;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drop-box-visible .box-header {
+      color: var(--color-green-1);
+      border-bottom-color: var(--color-green-1);
+    }
+
+    .drop-box-hidden .box-header {
+      color: var(--color-black-0);
+      border-bottom-color: var(--color-highlight-orange);
+    }
+
+    .box-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-grow: 1;
+    }
+
+    .empty-prompt {
+      font-size: 14px;
+      color: var(--color-black-2);
+      font-style: italic;
+      text-align: center;
+      margin: auto 0;
+      padding: 20px 0;
+    }
+
+    /* Action Controls & Score Display */
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .buttons-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 44px;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+      border: 2px solid transparent;
+    }
+
+    .btn-action:focus-visible {
+      outline: 3px solid var(--color-black-0) !important;
+      outline-offset: 2px !important;
+    }
+
+    .btn-check {
+      background-color: var(--color-blue-0);
+      color: #ffffff;
+      border-color: var(--color-blue-1);
+    }
+
+    .btn-check:hover:not(:disabled) {
+      background-color: var(--color-blue-1);
+    }
+
+    .btn-check:disabled {
+      background-color: var(--color-black-2);
+      border-color: var(--color-black-2);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .btn-reset {
+      background-color: #ffffff;
+      color: var(--color-blue-0);
+      border-color: var(--color-blue-0);
+    }
+
+    .btn-reset:hover {
+      background-color: var(--color-bg-light);
+    }
+
+    .score-banner {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-black-0);
+      background-color: var(--color-bg-light);
+      border-left: 6px solid var(--color-blue-0);
+    }
+
+    .score-banner.perfect {
+      background-color: #EAF7ED;
+      border-left-color: var(--color-green-1);
+    }
+
+    /* Accessibility Screen Reader Live Region */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Motion Settings */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <h1 id="app-title"></h1>
+      <p id="app-instruction" class="instruction"></p>
+      <p id="app-helper" class="helper-text"></p>
+    </header>
+
+    <!-- ARIA Live Region for Screen Reader Announcements -->
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="activity-layout">
+    <!-- Unplaced Item Bank -->
+    <section class="bank-section" aria-label="Item Bank">
+      <h2 id="bank-title" class="bank-title">Unplaced Items</h2>
+      <div id="item-bank" class="bank-container" role="region" aria-label="Unplaced item bank" tabindex="0"></div>
+    </section>
+
+    <!-- Drop Boxes Grid -->
+    <div class="boxes-grid">
+      <!-- Box 1: Stays visible -->
+      <section id="box-visible-container" class="drop-box drop-box-visible" role="region" tabindex="0">
+        <div class="box-header">
+          <span id="box-visible-heading"></span>
+          <span id="count-visible" style="font-size: 14px; font-weight: 400;">(0)</span>
+        </div>
+        <div id="box-visible-list" class="box-card-list"></div>
+      </section>
+
+      <!-- Box 2: Likely to be hidden -->
+      <section id="box-hidden-container" class="drop-box drop-box-hidden" role="region" tabindex="0">
+        <div class="box-header">
+          <span id="box-hidden-heading"></span>
+          <span id="count-hidden" style="font-size: 14px; font-weight: 400;">(0)</span>
+        </div>
+        <div id="box-hidden-list" class="box-card-list"></div>
+      </section>
+    </div>
+    </div>
+
+    <!-- Actions & Results -->
+    <div class="controls-section">
+      <div class="buttons-row">
+        <button id="btn-check" class="btn-action btn-check" type="button" disabled></button>
+        <button id="btn-reset" class="btn-action btn-reset" type="button" style="display: none;"></button>
+      </div>
+      <div id="score-banner" class="score-banner" aria-live="polite" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       SINGLE STRING ARCHITECTURE & SCENARIO DATA (BRITISH ENGLISH)
+       ========================================================================== */
+    const S = {
+      title: "Visible or Hidden?",
+      instruction: "Drag each placement into the correct box: “Stays visible” or “Likely to be hidden”. Then select “Check” to see your answers.",
+      helper: "No mouse? Select a placement, then select a box.",
+      bankTitle: "Unplaced Items",
+      boxVisibleHeading: "Stays visible",
+      boxHiddenHeading: "Likely to be hidden",
+      boxVisibleAria: "Drop box: Stays visible",
+      boxHiddenAria: "Drop box: Likely to be hidden",
+      btnCheck: "Check",
+      btnTryAgain: "Try again",
+      emptyBoxText: "Drop items here",
+      scorePartial: "You placed {score} of 7 correctly. Try again to improve your score.",
+      scorePerfect: "You placed 7 of 7 correctly. Well done: you know what to keep clear of the interface.",
+      prefixIncorrect: "Not quite. ",
+      tagCorrect: "✓ Correct",
+      tagIncorrect: "✗ Incorrect",
+      announceSelected: "{text} selected. Select a drop box to place it, or press Escape to cancel.",
+      announcePlaced: "Placed in {boxName}.",
+      announceDeselected: "Selection cancelled.",
+      announceAllPlaced: "All cards placed. You can now select Check.",
+      announceReset: "Activity reset. All items returned to the bank."
+    };
+
+    const CARDS_DATA = [
+      {
+        id: "card-1",
+        text: "Headline text in the middle of the screen",
+        targetBox: "visible",
+        feedback: "Correct. The middle of the screen is clear of the interface."
+      },
+      {
+        id: "card-2",
+        text: "The product, shown in the centre of the frame",
+        targetBox: "visible",
+        feedback: "Correct. Keep key visuals in the centre."
+      },
+      {
+        id: "card-3",
+        text: "A logo a little below the top tabs, away from the edges",
+        targetBox: "visible",
+        feedback: "Correct. It is clear of the tabs, caption and buttons."
+      },
+      {
+        id: "card-4",
+        text: "A logo right beside the Following and For You tabs",
+        targetBox: "hidden",
+        feedback: "The tabs, search and LIVE sit across the top, so the logo could be covered."
+      },
+      {
+        id: "card-5",
+        text: "A price tag at the very bottom of the screen",
+        targetBox: "hidden",
+        feedback: "The caption, username and sound name sit here, so the price could be covered."
+      },
+      {
+        id: "card-6",
+        text: "An “Order now” graphic on the right-hand edge",
+        targetBox: "hidden",
+        feedback: "The action buttons sit along this edge and could cover it."
+      },
+      {
+        id: "card-7",
+        text: "Subtitles at the very bottom, where the caption appears",
+        targetBox: "hidden",
+        feedback: "The caption area could cover them. Move subtitles higher."
+      }
+    ];
+
+    /* ==========================================================================
+       APPLICATION STATE
+       ========================================================================== */
+    let state = {
+      placements: {}, // cardId -> 'bank' | 'visible' | 'hidden'
+      selectedCardId: null,
+      isChecked: false
+    };
+
+    /* ==========================================================================
+       DOM CACHE & INITIALISATION
+       ========================================================================== */
+    const DOM = {};
+
+    function cacheDOM() {
+      DOM.appTitle = document.getElementById("app-title");
+      DOM.appInstruction = document.getElementById("app-instruction");
+      DOM.appHelper = document.getElementById("app-helper");
+      DOM.bankTitle = document.getElementById("bank-title");
+      DOM.itemBank = document.getElementById("item-bank");
+      DOM.boxVisibleContainer = document.getElementById("box-visible-container");
+      DOM.boxHiddenContainer = document.getElementById("box-hidden-container");
+      DOM.boxVisibleHeading = document.getElementById("box-visible-heading");
+      DOM.boxHiddenHeading = document.getElementById("box-hidden-heading");
+      DOM.boxVisibleList = document.getElementById("box-visible-list");
+      DOM.boxHiddenList = document.getElementById("box-hidden-list");
+      DOM.countVisible = document.getElementById("count-visible");
+      DOM.countHidden = document.getElementById("count-hidden");
+      DOM.btnCheck = document.getElementById("btn-check");
+      DOM.btnReset = document.getElementById("btn-reset");
+      DOM.scoreBanner = document.getElementById("score-banner");
+      DOM.srAnnouncer = document.getElementById("sr-announcer");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      cacheDOM();
+      initStaticText();
+      initEvents();
+      resetActivity(false);
+    });
+
+    function initStaticText() {
+      DOM.appTitle.textContent = S.title;
+      DOM.appInstruction.textContent = S.instruction;
+      DOM.appHelper.textContent = S.helper;
+      DOM.bankTitle.textContent = S.bankTitle;
+      DOM.boxVisibleHeading.textContent = S.boxVisibleHeading;
+      DOM.boxHiddenHeading.textContent = S.boxHiddenHeading;
+      DOM.btnCheck.textContent = S.btnCheck;
+      DOM.btnReset.textContent = S.btnTryAgain;
+
+      DOM.boxVisibleContainer.setAttribute("aria-label", S.boxVisibleAria);
+      DOM.boxHiddenContainer.setAttribute("aria-label", S.boxHiddenAria);
+    }
+
+    /* Helper: Shuffle array */
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function announce(msg) {
+      DOM.srAnnouncer.textContent = "";
+      setTimeout(() => {
+        DOM.srAnnouncer.textContent = msg;
+      }, 50);
+    }
+
+    /* ==========================================================================
+       EVENT BINDING & INTERACTION ENGINE
+       ========================================================================== */
+    function initEvents() {
+      // Global Escape listener to cancel selection
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.selectedCardId) {
+          deselectCard();
+          announce(S.announceDeselected);
+        }
+      });
+
+      // Check & Reset buttons
+      DOM.btnCheck.addEventListener("click", checkAnswers);
+      DOM.btnReset.addEventListener("click", () => resetActivity(true));
+
+      // Container click / key target listeners for keyboard placement & drag drop
+      setupContainerDrop(DOM.itemBank, "bank");
+      setupContainerDrop(DOM.boxVisibleContainer, "visible");
+      setupContainerDrop(DOM.boxHiddenContainer, "hidden");
+    }
+
+    function setupContainerDrop(containerEl, targetZone) {
+      containerEl.addEventListener("dragover", (e) => {
+        if (state.isChecked) return;
+        e.preventDefault();
+        containerEl.classList.add("drop-target-active");
+      });
+
+      containerEl.addEventListener("dragleave", () => {
+        containerEl.classList.remove("drop-target-active");
+      });
+
+      containerEl.addEventListener("drop", (e) => {
+        if (state.isChecked) return;
+        e.preventDefault();
+        containerEl.classList.remove("drop-target-active");
+        const cardId = e.dataTransfer.getData("text/plain");
+        if (cardId) {
+          moveCard(cardId, targetZone);
+        }
+      });
+
+      // Keyboard & Click interaction for box targets
+      containerEl.addEventListener("click", (e) => {
+        if (state.isChecked || !state.selectedCardId) return;
+        // If clicking container directly (not a card)
+        if (e.target === containerEl || containerEl.contains(e.target)) {
+          moveCard(state.selectedCardId, targetZone);
+        }
+      });
+
+      containerEl.addEventListener("keydown", (e) => {
+        if (state.isChecked || !state.selectedCardId) return;
+        if ((e.key === "Enter" || e.key === " ") && e.target === containerEl) {
+          e.preventDefault();
+          moveCard(state.selectedCardId, targetZone);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       CORE ACTIVITY LOGIC
+       ========================================================================== */
+    function resetActivity(shouldFocus = false) {
+      state.placements = {};
+      state.selectedCardId = null;
+      state.isChecked = false;
+
+      DOM.btnCheck.disabled = true;
+      DOM.btnReset.style.display = "none";
+      DOM.scoreBanner.style.display = "none";
+      DOM.scoreBanner.className = "score-banner";
+
+      // Render items into bank in random order
+      const shuffledCards = shuffle(CARDS_DATA);
+      DOM.itemBank.innerHTML = "";
+      
+      shuffledCards.forEach(card => {
+        state.placements[card.id] = "bank";
+      });
+
+      renderUI();
+
+      if (shouldFocus) {
+        announce(S.announceReset);
+        const firstCard = DOM.itemBank.querySelector(".card-item");
+        if (firstCard) firstCard.focus();
+      }
+    }
+
+    function selectCard(cardId) {
+      if (state.isChecked) return;
+      
+      if (state.selectedCardId === cardId) {
+        deselectCard();
+        announce(S.announceDeselected);
+      } else {
+        state.selectedCardId = cardId;
+        renderUI();
+        const cardData = CARDS_DATA.find(c => c.id === cardId);
+        announce(S.announceSelected.replace("{text}", cardData.text));
+      }
+    }
+
+    function deselectCard() {
+      state.selectedCardId = null;
+      renderUI();
+    }
+
+    function moveCard(cardId, zone) {
+      state.placements[cardId] = zone;
+      state.selectedCardId = null;
+
+      renderUI();
+
+      const cardData = CARDS_DATA.find(c => c.id === cardId);
+      let zoneName = S.bankTitle;
+      if (zone === "visible") zoneName = S.boxVisibleHeading;
+      if (zone === "hidden") zoneName = S.boxHiddenHeading;
+
+      announce(S.announcePlaced.replace("{boxName}", zoneName));
+
+      // Check if all cards placed
+      const placedCount = Object.values(state.placements).filter(z => z !== "bank").length;
+      if (placedCount === CARDS_DATA.length) {
+        announce(S.announceAllPlaced);
+      }
+    }
+
+    function checkAnswers() {
+      state.isChecked = true;
+      state.selectedCardId = null;
+
+      let score = 0;
+      CARDS_DATA.forEach(card => {
+        if (state.placements[card.id] === card.targetBox) {
+          score++;
+        }
+      });
+
+      renderUI();
+
+      // Show Score Banner & Reset Button
+      DOM.scoreBanner.style.display = "block";
+      DOM.btnReset.style.display = "inline-block";
+
+      if (score === CARDS_DATA.length) {
+        DOM.scoreBanner.textContent = S.scorePerfect;
+        DOM.scoreBanner.classList.add("perfect");
+      } else {
+        DOM.scoreBanner.textContent = S.scorePartial.replace("{score}", score);
+        DOM.scoreBanner.classList.remove("perfect");
+      }
+
+      announce(DOM.scoreBanner.textContent);
+    }
+
+    /* ==========================================================================
+       UI RENDER ENGINE
+       ========================================================================== */
+    function renderUI() {
+      // Clear containers
+      DOM.itemBank.innerHTML = "";
+      DOM.boxVisibleList.innerHTML = "";
+      DOM.boxHiddenList.innerHTML = "";
+
+      let visibleCount = 0;
+      let hiddenCount = 0;
+      let totalPlaced = 0;
+
+      CARDS_DATA.forEach(card => {
+        const zone = state.placements[card.id];
+        const cardEl = createCardElement(card);
+
+        if (zone === "bank") {
+          DOM.itemBank.appendChild(cardEl);
+        } else if (zone === "visible") {
+          DOM.boxVisibleList.appendChild(cardEl);
+          visibleCount++;
+          totalPlaced++;
+        } else if (zone === "hidden") {
+          DOM.boxHiddenList.appendChild(cardEl);
+          hiddenCount++;
+          totalPlaced++;
+        }
+      });
+
+      // Empty placeholders for boxes
+      if (visibleCount === 0) {
+        DOM.boxVisibleList.innerHTML = `<div class="empty-prompt">${S.emptyBoxText}</div>`;
+      }
+      if (hiddenCount === 0) {
+        DOM.boxHiddenList.innerHTML = `<div class="empty-prompt">${S.emptyBoxText}</div>`;
+      }
+
+      // Update counters
+      DOM.countVisible.textContent = `(${visibleCount})`;
+      DOM.countHidden.textContent = `(${hiddenCount})`;
+
+      // Update Check button state
+      DOM.btnCheck.disabled = (totalPlaced < CARDS_DATA.length) || state.isChecked;
+    }
+
+    function createCardElement(cardData) {
+      const el = document.createElement("div");
+      el.id = cardData.id;
+      el.className = "card-item";
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("role", "button");
+
+      const isSelected = (state.selectedCardId === cardData.id);
+      el.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+      if (isSelected) {
+        el.classList.add("selected");
+      }
+
+      if (!state.isChecked) {
+        el.setAttribute("draggable", "true");
+        
+        // Drag events
+        el.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("text/plain", cardData.id);
+          el.classList.add("dragging");
+        });
+
+        el.addEventListener("dragend", () => {
+          el.classList.remove("dragging");
+        });
+
+        // Click / Keyboard selection
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectCard(cardData.id);
+        });
+
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            selectCard(cardData.id);
+          }
+        });
+
+      } else {
+        // CHECKED / RESULTS STATE
+        const currentZone = state.placements[cardData.id];
+        const isCorrect = (currentZone === cardData.targetBox);
+
+        if (isCorrect) {
+          el.classList.add("checked-correct");
+        } else {
+          el.classList.add("checked-incorrect");
+        }
+
+        // Card Header Row
+        const headerRow = document.createElement("div");
+        headerRow.className = "card-header-row";
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "card-text";
+        textSpan.textContent = cardData.text;
+
+        const badgeSpan = document.createElement("span");
+        badgeSpan.className = `card-status-badge ${isCorrect ? 'badge-correct' : 'badge-incorrect'}`;
+        badgeSpan.textContent = isCorrect ? S.tagCorrect : S.tagIncorrect;
+
+        headerRow.appendChild(textSpan);
+        headerRow.appendChild(badgeSpan);
+        el.appendChild(headerRow);
+
+        // Feedback Text Line
+        const feedbackDiv = document.createElement("div");
+        feedbackDiv.className = "card-feedback-text";
+        
+        let feedbackContent = cardData.feedback;
+        if (!isCorrect) {
+          feedbackContent = S.prefixIncorrect + feedbackContent;
+        }
+        feedbackDiv.textContent = feedbackContent;
+        el.appendChild(feedbackDiv);
+
+        return el;
+      }
+
+      // Default Unchecked Card Text Render
+      const textSpan = document.createElement("span");
+      textSpan.className = "card-text";
+      textSpan.textContent = cardData.text;
+      el.appendChild(textSpan);
+
+      return el;
+    }
+  </script>
+</body>
+</html>

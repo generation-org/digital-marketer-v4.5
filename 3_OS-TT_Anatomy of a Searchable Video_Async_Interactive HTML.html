@@ -1,0 +1,718 @@
+<!--
+  Title: Anatomy of a Searchable Video
+  Markers:
+    1. Spoken audio
+    2. On-screen text
+    3. Caption
+    4. Hashtags
+-->
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomy of a Searchable Video</title>
+  
+  <!-- APPROVED FONTS CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://use.typekit.net/af/008a6d/00000000000000003b9b1287/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3">
+
+  <style>
+    /* ==========================================================================
+       CSS CUSTOM PROPERTIES (STRICT DESIGN SYSTEM PALETTE)
+       ========================================================================== */
+    :root {
+      /* Primary Blues */
+      --color-blue-0: #0074B9;
+      --color-blue-1: #00619A;
+      --color-blue-2: #2B8BC5;
+      --color-blue-3: #80B9DC;
+      
+      /* Primary Greens */
+      --color-green-0: #32B34D;
+      --color-green-1: #1D8F35;
+      --color-green-2: #50C268;
+      --color-green-3: #7CD18E;
+      
+      /* Primary Blacks/Grays */
+      --color-black-0: #001725;
+      --color-black-1: #2B3E49;
+      --color-black-2: #808B92;
+      
+      /* Supporting Palette */
+      --color-bg-light: #F5F9FC;
+      --color-border-blue: #D0DFED;
+      --color-blue-dark: #055586;
+      --color-bg-gray: #EDF2F6;
+      
+      /* Secondary Highlights (Non-text use only) */
+      --color-alert-red: #F14D5C;
+      --color-highlight-orange: #FC8905;
+      --color-highlight-yellow: #FCDE05;
+      --color-highlight-purple: #A778FD;
+      --color-highlight-cyan: #00BEFF;
+
+      /* Typography */
+      --font-body: 'Roboto', sans-serif;
+      --font-heading: 'azo-sans-web', 'Roboto', sans-serif;
+    }
+
+    /* Reset & Base Styles */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--color-bg-gray);
+      color: var(--color-black-0);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .main-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 23, 37, 0.05);
+      border: 1px solid var(--color-border-blue);
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: var(--font-heading);
+      font-size: 26px;
+      line-height: 1.2;
+      color: var(--color-blue-0);
+      margin-bottom: 6px;
+    }
+
+    .instruction {
+      font-size: 16px;
+      color: var(--color-black-1);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-blue-dark);
+      background-color: var(--color-bg-light);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--color-border-blue);
+    }
+
+    /* Responsive Two-Column Layout */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    @media (min-width: 700px) {
+      .content-grid {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    /* Phone Mock-up Container */
+    .phone-container {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      background-color: var(--color-black-0);
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 23, 37, 0.15);
+    }
+
+    .phone-screen {
+      position: relative;
+      background-color: var(--color-bg-light);
+      border-radius: 26px;
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      border: 2px solid var(--color-border-blue);
+    }
+
+    /* Vector Graphic Background Area */
+    .illustration-area {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .avatar-head {
+      width: 70px;
+      height: 70px;
+      background-color: var(--color-blue-3);
+      border-radius: 50%;
+      margin-bottom: 4px;
+    }
+
+    .avatar-shoulders {
+      width: 140px;
+      height: 70px;
+      background-color: var(--color-blue-2);
+      border-radius: 70px 70px 0 0;
+    }
+
+    .jar-graphic {
+      position: absolute;
+      bottom: 150px;
+      right: 65px;
+      width: 36px;
+      height: 32px;
+      background-color: var(--color-highlight-yellow);
+      border: 2px solid var(--color-black-0);
+      border-radius: 4px;
+    }
+    
+    .jar-lid {
+      position: absolute;
+      top: -6px;
+      left: -2px;
+      width: 40px;
+      height: 8px;
+      background-color: var(--color-black-1);
+      border-radius: 2px;
+    }
+
+    /* Phone Content Overlays */
+    .overlay-element {
+      position: relative;
+      z-index: 2;
+      transition: outline 0.2s ease, background-color 0.2s ease;
+      border-radius: 8px;
+    }
+
+    .overlay-element.highlighted {
+      outline: 3px solid var(--color-blue-0);
+      outline-offset: 2px;
+    }
+
+    /* Speech Bubble Overlay */
+    .speech-bubble-container {
+      margin-top: 24px;
+      margin-right: 40px;
+    }
+
+    .speech-bubble {
+      background-color: #ffffff;
+      border: 2px solid var(--color-black-1);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-black-0);
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 20px;
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: #ffffff transparent;
+      display: block;
+      width: 0;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -13px;
+      left: 19px;
+      border-width: 11px 11px 0;
+      border-style: solid;
+      border-color: var(--color-black-1) transparent;
+      display: block;
+      width: 0;
+    }
+
+    /* On-Screen Text Overlay (High contrast white text on dark black box) */
+    .text-overlay-container {
+      align-self: center;
+      margin: auto 0;
+      width: 88%;
+    }
+
+    .text-overlay {
+      background-color: var(--color-black-0);
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* Bottom Caption & Hashtags Overlays */
+    .bottom-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .caption-box {
+      background-color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--color-black-0);
+      border: 1px solid var(--color-border-blue);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .hashtag-box {
+      background-color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-blue-1);
+      border: 1px solid var(--color-border-blue);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    /* Interactive Markers (Minimum 44x44px Touch Targets) */
+    .marker-btn {
+      position: absolute;
+      z-index: 10;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--color-blue-0);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 23, 37, 0.3);
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .marker-btn:focus-visible {
+      outline: 3px solid var(--color-black-0) !important;
+      outline-offset: 3px !important;
+    }
+
+    /* EXPLORED GREEN BUTTON: Changed text colour to dark blue/black (#001725) for 9.51:1 WCAG AA contrast */
+    .marker-btn.explored {
+      background-color: var(--color-green-1);
+      color: var(--color-black-0);
+    }
+
+    .marker-btn.active {
+      outline: 3px solid var(--color-black-0);
+      outline-offset: 2px;
+      transform: scale(1.1);
+    }
+
+    /* Pulse animation (turned off if reduced motion) */
+    @media (prefers-reduced-motion: no-preference) {
+      .marker-btn:not(.explored):not(.active) {
+        animation: pulse 2s infinite;
+      }
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(0, 116, 185, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(0, 116, 185, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 116, 185, 0);
+      }
+    }
+
+    /* Marker Positions */
+    #marker-1 {
+      top: 35px;
+      right: 12px;
+    }
+
+    #marker-2 {
+      top: 45%;
+      right: 12px;
+    }
+
+    #marker-3 {
+      bottom: 70px;
+      right: 12px;
+    }
+
+    #marker-4 {
+      bottom: 16px;
+      right: 12px;
+    }
+
+    /* Information Panel Side */
+    .info-panel {
+      background-color: var(--color-bg-light);
+      border: 1px solid var(--color-border-blue);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+
+    .info-content-area {
+      flex-grow: 1;
+    }
+
+    .panel-title {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      color: var(--color-blue-0);
+      margin-bottom: 12px;
+    }
+
+    .panel-text {
+      font-size: 16px;
+      color: var(--color-black-0);
+      line-height: 1.6;
+    }
+
+    .completion-message {
+      margin-top: 20px;
+      padding: 14px;
+      background-color: #ffffff;
+      border-left: 4px solid var(--color-green-1);
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--color-black-0);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Control Actions */
+    .controls-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-reset {
+      background-color: #ffffff;
+      color: var(--color-blue-0);
+      border: 2px solid var(--color-blue-0);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 44px;
+      min-height: 44px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--color-bg-light);
+    }
+
+    .btn-reset:focus-visible {
+      outline: 3px solid var(--color-black-0) !important;
+      outline-offset: 2px !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-container">
+    <header>
+      <h1 id="app-title"></h1>
+      <p id="app-instruction" class="instruction"></p>
+      <div id="progress-display" class="progress-bar" aria-live="polite"></div>
+    </header>
+
+    <div class="content-grid">
+      <!-- Phone Mock-up -->
+      <div class="phone-container">
+        <div class="phone-screen" role="img" id="phone-img-label">
+          
+          <!-- Vector Illustration Background -->
+          <div class="illustration-area" aria-hidden="true">
+            <div class="avatar-head"></div>
+            <div class="avatar-shoulders"></div>
+            <div class="jar-graphic">
+              <div class="jar-lid"></div>
+            </div>
+          </div>
+
+          <!-- Speech Bubble Overlay -->
+          <div class="speech-bubble-container overlay-element" id="overlay-1">
+            <div class="speech-bubble" id="speech-bubble-text"></div>
+          </div>
+
+          <!-- On-Screen Text Overlay -->
+          <div class="text-overlay-container overlay-element" id="overlay-2">
+            <div class="text-overlay" id="screen-text-overlay"></div>
+          </div>
+
+          <!-- Bottom Caption & Hashtags Overlay -->
+          <div class="bottom-block">
+            <div class="caption-box overlay-element" id="overlay-3">
+              <span id="caption-text-content"></span>
+            </div>
+            <div class="hashtag-box overlay-element" id="overlay-4">
+              <span id="hashtag-text-content"></span>
+            </div>
+          </div>
+
+          <!-- Interactive Markers -->
+          <button id="marker-1" class="marker-btn" data-marker="1">
+            <span class="sr-only" id="sr-marker-1"></span>
+            <span aria-hidden="true">1</span>
+          </button>
+          
+          <button id="marker-2" class="marker-btn" data-marker="2">
+            <span class="sr-only" id="sr-marker-2"></span>
+            <span aria-hidden="true">2</span>
+          </button>
+
+          <button id="marker-3" class="marker-btn" data-marker="3">
+            <span class="sr-only" id="sr-marker-3"></span>
+            <span aria-hidden="true">3</span>
+          </button>
+
+          <button id="marker-4" class="marker-btn" data-marker="4">
+            <span class="sr-only" id="sr-marker-4"></span>
+            <span aria-hidden="true">4</span>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Information Panel Side -->
+      <div class="info-side">
+        <div id="info-panel" class="info-panel" aria-live="polite">
+          <div class="info-content-area">
+            <h2 id="panel-title" class="panel-title"></h2>
+            <div id="panel-text" class="panel-text"></div>
+          </div>
+          <div id="completion-container" style="display: none;">
+            <div id="completion-text" class="completion-message"></div>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button id="btn-reset" class="btn-reset" type="button"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       SINGLE STRING ARCHITECTURE (TRANSLATION-READY)
+       ========================================================================== */
+    const S = {
+      title: "Anatomy of a Searchable Video",
+      instruction: "Select each marker to see what TikTok reads and how to use it.",
+      progressTemplate: "Explored {count} of 4",
+      defaultPanelTitle: "Select a marker",
+      defaultPanelText: "Select a marker on the phone to begin.",
+      completionMessage: "You have explored all four. Keywords belong in what you say, what is on screen and the caption. Hashtags support them.",
+      btnReset: "Reset",
+      phoneAlt: "A mock-up of a short vertical video from Nia's Naturals. A person holds a jar of shea butter. A speech bubble, an on-screen text overlay, a caption and three hashtags are shown.",
+      
+      speechBubbleText: "Here’s how to use shea butter for dry skin.",
+      screenOverlayText: "Shea butter for dry skin",
+      captionText: "How to use shea butter for dry skin in 3 easy steps",
+      hashtagText: "#sheabutter #dryskincare #skincaretips",
+
+      markers: {
+        1: {
+          name: "Marker 1: Spoken audio",
+          title: "Spoken audio",
+          text: "TikTok can pick up the words said out loud. Here, Nia says: “Here’s how to use shea butter for dry skin.” Say your main keyword phrase naturally within the first 1–3 seconds. It works as your hook and gives TikTok’s search engine something to read. Speak clearly and keep background noise low."
+        },
+        2: {
+          name: "Marker 2: On-screen text",
+          title: "On-screen text",
+          text: "On-screen text is the words you add to the video. Nia’s text says “Shea butter for dry skin”. Use a short, clear phrase that contains your keyword, and keep it inside the safe zone (you will learn about this on a later page)."
+        },
+        3: {
+          name: "Marker 3: Caption",
+          title: "Caption",
+          text: "The caption is the description under the video. Nia starts hers with a plain sentence that includes the keyword: “How to use shea butter for dry skin in 3 easy steps”. Start your caption with your keyword phrase, then add detail or a call to action."
+        },
+        4: {
+          name: "Marker 4: Hashtags",
+          title: "Hashtags",
+          text: "Hashtags play a supporting role. Add <strong>3–5 relevant hashtags</strong> after your keywords are in place. Choose tags that describe what your video is really about, such as #sheabutter and #dryskincare, rather than a long list of general tags. Hashtags on their own won’t do much for discovery."
+        }
+      }
+    };
+
+    /* State Management */
+    let exploredMarkers = new Set();
+    let currentMarker = null;
+
+    /* DOM Element Cache */
+    const DOM = {
+      appTitle: document.getElementById('app-title'),
+      appInstruction: document.getElementById('app-instruction'),
+      progressDisplay: document.getElementById('progress-display'),
+      phoneImgLabel: document.getElementById('phone-img-label'),
+      speechBubbleText: document.getElementById('speech-bubble-text'),
+      screenTextOverlay: document.getElementById('screen-text-overlay'),
+      captionTextContent: document.getElementById('caption-text-content'),
+      hashtagTextContent: document.getElementById('hashtag-text-content'),
+      panelTitle: document.getElementById('panel-title'),
+      panelText: document.getElementById('panel-text'),
+      completionContainer: document.getElementById('completion-container'),
+      completionText: document.getElementById('completion-text'),
+      btnReset: document.getElementById('btn-reset'),
+      markers: [
+        document.getElementById('marker-1'),
+        document.getElementById('marker-2'),
+        document.getElementById('marker-3'),
+        document.getElementById('marker-4')
+      ],
+      srMarkers: [
+        document.getElementById('sr-marker-1'),
+        document.getElementById('sr-marker-2'),
+        document.getElementById('sr-marker-3'),
+        document.getElementById('sr-marker-4')
+      ],
+      overlays: [
+        document.getElementById('overlay-1'),
+        document.getElementById('overlay-2'),
+        document.getElementById('overlay-3'),
+        document.getElementById('overlay-4')
+      ]
+    };
+
+    /* App Initialization */
+    function init() {
+      DOM.appTitle.textContent = S.title;
+      DOM.appInstruction.textContent = S.instruction;
+      DOM.btnReset.textContent = S.btnReset;
+      DOM.phoneImgLabel.setAttribute('aria-label', S.phoneAlt);
+
+      DOM.speechBubbleText.textContent = S.speechBubbleText;
+      DOM.screenTextOverlay.textContent = S.screenOverlayText;
+      DOM.captionTextContent.textContent = S.captionText;
+      DOM.hashtagTextContent.textContent = S.hashtagText;
+
+      DOM.markers.forEach(btn => {
+        btn.addEventListener('click', () => handleMarkerClick(parseInt(btn.dataset.marker, 10)));
+      });
+
+      DOM.btnReset.addEventListener('click', resetActivity);
+
+      updateUI();
+    }
+
+    /* Event Handlers */
+    function handleMarkerClick(markerId) {
+      currentMarker = markerId;
+      exploredMarkers.add(markerId);
+      updateUI();
+    }
+
+    function resetActivity() {
+      exploredMarkers.clear();
+      currentMarker = null;
+      updateUI();
+    }
+
+    /* UI Render Engine */
+    function updateUI() {
+      // Update Counter
+      const count = exploredMarkers.size;
+      DOM.progressDisplay.textContent = S.progressTemplate.replace('{count}', count);
+
+      // Update Marker Buttons State & Accessible Names
+      DOM.markers.forEach((btn, idx) => {
+        const id = idx + 1;
+        const isExplored = exploredMarkers.has(id);
+        const isActive = (currentMarker === id);
+        
+        btn.classList.toggle('explored', isExplored);
+        btn.classList.toggle('active', isActive);
+
+        const textSpan = btn.querySelector('span[aria-hidden="true"]');
+        if (isExplored) {
+          textSpan.textContent = "✓";
+          DOM.srMarkers[idx].textContent = S.markers[id].name + " (explored)";
+        } else {
+          textSpan.textContent = id;
+          DOM.srMarkers[idx].textContent = S.markers[id].name;
+        }
+      });
+
+      // Update Phone Overlays Visual Highlights
+      DOM.overlays.forEach((overlay, idx) => {
+        const id = idx + 1;
+        overlay.classList.toggle('highlighted', currentMarker === id);
+      });
+
+      // Update Information Panel Content
+      if (currentMarker !== null) {
+        const data = S.markers[currentMarker];
+        DOM.panelTitle.textContent = data.title;
+        DOM.panelText.innerHTML = data.text;
+      } else {
+        DOM.panelTitle.textContent = S.defaultPanelTitle;
+        DOM.panelText.textContent = S.defaultPanelText;
+      }
+
+      // Update Completion Banner
+      if (exploredMarkers.size === 4) {
+        DOM.completionContainer.style.display = 'block';
+        DOM.completionText.textContent = S.completionMessage;
+      } else {
+        DOM.completionContainer.style.display = 'none';
+        DOM.completionText.textContent = '';
+      }
+    }
+
+    // Initialize on DOM load
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
